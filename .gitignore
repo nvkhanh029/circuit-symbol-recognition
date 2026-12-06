@@ -1,0 +1,17 @@
+# This repository is public. Data must never be committed.
+
+# Data folder (JSON files from the collection page, pictures made by load_data.py --draw)
+data/
+
+# Any JSON file, wherever it is (drawing files are JSON)
+*.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Notebooks are not used in this project
+*.ipynb
+.ipynb_checkpoints/

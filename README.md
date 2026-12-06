@@ -6,18 +6,31 @@ The drawings are collected with the page in [circuit-symbol-collector](https://g
 
 ## Data is never stored here
 
-Drawing files (JSON, PNG), the list of person codes and real names never go in. The data lives in local folder **outside** this repository.
+This repository is public. Drawing files (JSON, PNG), the list of person codes and real names never go in.
+
+Each member keeps the data in a folder named `data/` inside their local copy of this repository. `.gitignore` blocks `data/` and every `*.json` file, so Git does not commit them.
+
+Setup:
+1. Clone the repository and create the folder `data/` in it.
+2. Copy the JSON files of the main collection (for example `P3_main_r1_2026-11-20.json`) from the team's private Google Drive folder into `data/`.
+3. Before your first commit, run `git status`: no file from `data/` may appear in the list.
+
+Rules:
+- Commit with Git from your local copy. Never upload files or folders through the GitHub website.
+- Never use `git add -f` (it adds files that `.gitignore` blocks).
+- A file pushed to a public repository stays in its history even after it is deleted. If a data file is ever pushed, tell the team lead at once.
 
 ## Requirements
 
 - Python 3.11 or newer.
 - Packages: listed in `requirements.txt` (none yet).
+- The code is written as Python scripts in `src/`. Notebooks (`.ipynb`) are not used.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `src/load_data.py` | Read the JSON files from the collection page and check the data. |
+| `src/load_data.py` | Read the JSON files from the collection page and apply the data cleaning. Run `python src/load_data.py` from the repository folder to see a summary. |
 | `src/dollar_p.py` | The $P recognizer (the baseline): a Python port of the official $P JavaScript code (New BSD licence). |
 | `src/evaluate.py` | Measure the accuracy of a recognizer. The evaluation method is not decided yet. |
 
@@ -27,4 +40,4 @@ $P: Vatavu, R.-D., Anthony, L. and Wobbrock, J.O. (2012). Gestures as point clou
 
 ## Status
 
-Scaffold only. No code yet.
+Scaffold. `src/load_data.py` is written; the other files are placeholders.
