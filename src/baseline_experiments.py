@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import multiprocessing
 import os
 import platform
@@ -141,8 +142,8 @@ def run_e1(train: list[dict], output_dir: Path) -> None:
     print()
 
 
-def run_e2(train: list[dict], output_dir: Path, reps: int) -> dict[int, float]:
-    """Average recognition time for 32, 64 and 96 points. Returns seconds."""
+def run_e2(train: list[dict], output_dir: Path, reps: int, points: list[int]) -> dict[int, float]:
+    """Average recognition time for the given points. Returns seconds per point setting."""
     cpu, ram = machine_info()
     print("E2. Speed (all 1,637 templates, P1-P5)")
     print(f"Laptop: {cpu}, {os.cpu_count()} logical cores, {ram} RAM")
@@ -158,7 +159,7 @@ def run_e2(train: list[dict], output_dir: Path, reps: int) -> dict[int, float]:
 
     estimates: dict[int, float] = {}
     rows: list[tuple[int, float, float]] = []
-    for num_points in POINTS:
+    for num_points in points:
         recognizer = dollar_p.PDollarRecognizer(num_points)
         for drawing in train:
             recognizer.add_gesture(drawing["label"], dollar_p.points_from_strokes(drawing_strokes(drawing)))
@@ -193,6 +194,8 @@ def run_e2(train: list[dict], output_dir: Path, reps: int) -> dict[int, float]:
         for row in rows:
             writer.writerow(row)
     print(f"Saved {path}")
+    with open(output_dir / "e2_speed.json", "w", encoding="utf-8") as f:
+        json.dump({str(k): v for k, v in estimates.items()}, f)
     print()
     return estimates
 
@@ -215,6 +218,7 @@ def run_e3(
     estimates: dict[int, float],
     output_dir: Path,
     workers: int,
+    points: list[int],
 ) -> None:
     """Leave-one-person-out accuracy for each point setting and pooled matrices."""
     print("E3. Number of points (leave-one-person-out over P1-P5)")
@@ -227,7 +231,7 @@ def run_e3(
     print(" | ".join(f"{h:<18}" for h in header))
     print("-" * 150)
 
-    for num_points in POINTS:
+    for num_points in points:
         estimate = estimates.get(num_points, 0.0)
         if num_points == 96 and estimate > STOP_HOURS * 3600:
             print(f"{num_points:>6} | STOP: estimated {estimate / 3600:.2f} h for one run, "
@@ -304,6 +308,10 @@ def main() -> None:
                         help=f"timed recognitions per point setting (default: {SPEED_REPS})")
     parser.add_argument("--workers", type=int, default=min(5, os.cpu_count() or 1),
                         help="parallel folds for E3 (default: 5)")
+    parser.add_argument("--stage", choices=["all", "e1", "e2", "e3"], default="all",
+                        help="which experiment to run (default: all)")
+    parser.add_argument("--points", nargs="+", type=int, default=POINTS,
+                        help="point settings for E2 and E3 (default: 32 64 96)")
     args = parser.parse_args()
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -317,10 +325,24 @@ def main() -> None:
 
     if args.speed_reps < 1:
         raise SystemExit("--speed-reps must be at least 1")
+    if any(point not in POINTS for point in args.points):
+        raise SystemExit(f"--points must be a subset of {POINTS}")
+    points = sorted(args.points)
 
-    run_e1(train, args.output_dir)
-    estimates = run_e2(train, args.output_dir, args.speed_reps)
-    run_e3(args.data, estimates, args.output_dir, args.workers)
+    if args.stage in ("all", "e1"):
+        run_e1(train, args.output_dir)
+
+    estimates: dict[int, float] = {}
+    if args.stage in ("all", "e2"):
+        estimates = run_e2(train, args.output_dir, args.speed_reps, points)
+    elif args.stage == "e3":
+        path = args.output_dir / "e2_speed.json"
+        if not path.is_file():
+            raise SystemExit(f"Run E2 first: {path} is missing")
+        estimates = {int(k): v for k, v in json.loads(path.read_text(encoding="utf-8")).items()}
+
+    if args.stage in ("all", "e3"):
+        run_e3(args.data, estimates, args.output_dir, args.workers, points)
 
 
 if __name__ == "__main__":
