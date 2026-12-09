@@ -48,7 +48,12 @@ class DummyCellRecognizer:
 
 
 class PDollarAdapter:
-    """The $P baseline behind the fit/predict interface."""
+    """The $P baseline behind the fit/predict interface.
+
+    $P does not train. ``fit`` only stores the training drawings as templates,
+    and ``predict`` compares the input with every template. The stored
+    templates are the whole "model"; there are no learned parameters.
+    """
 
     def __init__(self, num_points: int = 32):
         self.num_points = num_points
