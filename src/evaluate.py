@@ -94,10 +94,13 @@ def evaluate(
     train_drawings: list[dict],
     test_drawings: list[dict],
     matrix_csv: Path = DEFAULT_MATRIX_CSV,
+    verbose: bool = True,
 ) -> dict:
     """Fit on the training drawings, predict the test drawings, print and save.
 
     Returns the accuracy counts, the confusion matrix and the wrong drawings.
+    ``verbose=False`` only suppresses the printing (the CSV is still saved), so
+    the leave-one-person-out experiment can reuse this function quietly.
     """
     recognizer.fit(train_drawings)
 
@@ -123,27 +126,29 @@ def evaluate(
     total_correct = sum(correct for correct, _ in per_person.values())
     total = sum(count for _, count in per_person.values())
 
-    print("Accuracy")
-    for person, (correct, count) in per_person.items():
-        print(f"  {person}: {correct} / {count} ({100 * correct / count:.2f}%)")
-    print(f"  All: {total_correct} / {total} ({100 * total_correct / total:.2f}%)")
-    print()
+    if verbose:
+        print("Accuracy")
+        for person, (correct, count) in per_person.items():
+            print(f"  {person}: {correct} / {count} ({100 * correct / count:.2f}%)")
+        print(f"  All: {total_correct} / {total} ({100 * total_correct / total:.2f}%)")
+        print()
 
-    print("Confusion matrix (rows: true label, columns: predicted label)")
-    print("true \\ predicted\t" + "\t".join(labels))
-    for true in labels:
-        counts = [matrix[true][predicted] for predicted in labels]
-        print(f"{true}\t" + "\t".join(str(n) for n in counts))
-    print()
+        print("Confusion matrix (rows: true label, columns: predicted label)")
+        print("true \\ predicted\t" + "\t".join(labels))
+        for true in labels:
+            counts = [matrix[true][predicted] for predicted in labels]
+            print(f"{true}\t" + "\t".join(str(n) for n in counts))
+        print()
 
-    print(f"Wrong drawings: {len(wrong)}")
-    print(f"{'id':<14} {'true label':<18} {'predicted':<18} score")
-    for item in wrong:
-        print(f"{item['id']:<14} {item['true']:<18} {item['predicted']:<18} {item['score']:.6f}")
-    print()
+        print(f"Wrong drawings: {len(wrong)}")
+        print(f"{'id':<14} {'true label':<18} {'predicted':<18} score")
+        for item in wrong:
+            print(f"{item['id']:<14} {item['true']:<18} {item['predicted']:<18} {item['score']:.6f}")
+        print()
 
     save_matrix_csv(matrix, labels, matrix_csv)
-    print(f"Confusion matrix saved to {matrix_csv}")
+    if verbose:
+        print(f"Confusion matrix saved to {matrix_csv}")
 
     return {
         "per_person": per_person,
