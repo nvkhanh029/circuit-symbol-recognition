@@ -34,7 +34,7 @@ import dollar_p
 import load_data
 
 DEFAULT_DATA = Path(__file__).resolve().parent.parent / "data"
-DEFAULT_MATRIX_CSV = Path("confusion_matrix.csv")
+DEFAULT_MATRIX_CSV = DEFAULT_DATA / "confusion_matrix.csv"
 
 
 class DummyCellRecognizer:
@@ -188,7 +188,7 @@ def main() -> None:
     parser.add_argument("--data", type=Path, default=DEFAULT_DATA,
                         help="folder with the JSON files (default: data/)")
     parser.add_argument("--matrix-csv", type=Path, default=DEFAULT_MATRIX_CSV,
-                        help="where to save the confusion matrix (default: confusion_matrix.csv)")
+                        help="where to save the confusion matrix (default: data/confusion_matrix.csv)")
     args = parser.parse_args()
 
     drawings = load_cleaned(args.data)
