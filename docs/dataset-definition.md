@@ -129,12 +129,12 @@ When: after the main collection (rounds 1 and 2), because the long pause in case
 |---|---|---|
 | 1 | Long pause in the middle of a symbol (for example, after the circle, before the A) | One symbol, not split |
 | 2 | Handwriting right next to the symbol (for example "R1") | Symbol recognized, text stays ink |
-| 3 | Symbol drawn next to an existing wire | Symbol recognized, wire stays ink |
+| 3 | Symbol drawn connected to the end of an existing wire (touching it, not drawn over it) | Symbol recognized, wire stays ink |
 | 4 | Accidental hold at the end of handwriting | Stays ink |
 | 5 | A scribble that is not a symbol, then hold | Stays ink |
 | 6 | Shaky hold (especially with a finger) | Recognized correctly; the squiggle is removed |
 | 7 | Two symbols drawn without a hold between them | Not replaced with one wrong symbol |
-| 8 | Lasso cuts through part of a nearby stroke | Only the symbol's strokes are used |
+| 8 | Lasso cuts through part of a nearby stroke: the symbol, with its own short wires, overlaps the middle of a horizontal wire that runs across the canvas (a small slant or offset is fine; exact alignment is not needed) | Only the symbol's strokes are used |
  
 Saved per canvas (exact field names in `docs/collection-page-requirements.md`, section 9):
 - all strokes (points in order, time of each point)
@@ -195,5 +195,3 @@ Result: 15 of 2,310 drawings are removed (0.6%): 13 from the training people, 2 
  
 - Accuracy per drawing method (mouse, finger, stylus), and an extra experiment (train without stylus, test on stylus): decided when the data exists.
 - Other orientations of symbols: later, not decided.
-- Input-mode test set: which device pair is dropped if O2 cannot draw the set.
- 
