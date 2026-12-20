@@ -4,10 +4,18 @@ Method: Ouyang and Davis, "A Visual Approach to Sketched Symbol Recognition",
 IJCAI 2009, sections 2.1 to 2.3. The details the paper does not give are
 fixed in section 4 of the brief; each one is named in a comment below.
 
-Steps written so far:
+One drawing becomes 720 numbers between 0 and 1:
 1. Resample every stroke: one point every 1 canvas pixel along the ink.
-2. Give every point four orientation values (0, 45, 90 and 135 degrees),
-   from the direction of the ink at that point.
+2. Normalize: centre of mass to (0, 0), x divided by the standard deviation
+   of x, y by the standard deviation of y.
+3. Give every point five values: four orientation values (0, 45, 90 and 135
+   degrees) and one endpoint value.
+4. Draw each value onto its own 24 x 24 grid covering -2.5 to +2.5 standard
+   deviations. A cell keeps the largest value that falls in it.
+5. Blur each grid with a Gaussian, then keep the largest value of each 2 x 2
+   block, giving 12 x 12.
+6. Read the five 12 x 12 images row by row, in the order 0, 45, 90, 135
+   degrees, endpoint: 5 x 144 = 720 values.
 
 Input used: x and y of each point and the stroke it belongs to. Time and
 device are not used.
@@ -17,9 +25,16 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
+from scipy.ndimage import gaussian_filter
+
 RESAMPLE_STEP = 1.0  # canvas pixels between resampled points
+MIN_STD = 1.0  # pixels; replaces a standard deviation of 0
+GRID_SIZE = 24  # cells per side before the 2 x 2 reduction
+GRID_RANGE = 2.5  # standard deviations on each side of the centre
 REFERENCE_ANGLES = (0.0, 45.0, 90.0, 135.0)  # degrees
 ANGLE_FALLOFF = 45.0  # degrees at which an orientation value reaches 0
+N_FEATURES = 5 * (GRID_SIZE // 2) ** 2  # 720
 
 
 def resample_stroke(points: list[list[float]], step: float = RESAMPLE_STEP) -> list[tuple[float, float]]:
@@ -72,3 +87,54 @@ def orientation_value(angle: float, reference: float) -> float:
     d = abs(angle - reference) % 180.0
     d = min(d, 180.0 - d)  # 170 and 0 degrees differ by 10, not 170
     return max(0.0, 1.0 - d / ANGLE_FALLOFF)
+
+
+def grid_cell(v: float) -> int | None:
+    """Grid cell of a normalized coordinate, or None when it lies outside -2.5 to +2.5."""
+    cell = math.floor((v + GRID_RANGE) / (2 * GRID_RANGE) * GRID_SIZE)
+    return cell if 0 <= cell < GRID_SIZE else None
+
+
+def idm_features(drawing: dict, sigma: float) -> np.ndarray:
+    """Return the 720 IDM feature values of one cleaned drawing.
+
+    ``sigma`` is the width of the Gaussian blur, in cells of the 24 x 24 grid.
+    """
+    strokes = resampled_strokes(drawing)
+
+    # Normalize: centre of mass of all resampled points to (0, 0), each axis
+    # divided by its own standard deviation (0 is replaced by 1 pixel).
+    all_points = np.array([p for stroke in strokes for p in stroke])
+    mean_x, mean_y = all_points.mean(axis=0)
+    std_x, std_y = all_points.std(axis=0)
+    std_x = std_x if std_x > 0 else MIN_STD
+    std_y = std_y if std_y > 0 else MIN_STD
+
+    # Five 24 x 24 grids: 0, 45, 90, 135 degrees, endpoint.
+    # Rows follow y (row 0 at the top of the canvas), columns follow x.
+    grids = np.zeros((5, GRID_SIZE, GRID_SIZE))
+    for stroke in strokes:
+        directions = point_directions(stroke)
+        last = len(stroke) - 1
+        for i, ((x, y), angle) in enumerate(zip(stroke, directions)):
+            col = grid_cell((x - mean_x) / std_x)
+            row = grid_cell((y - mean_y) / std_y)
+            if col is None or row is None:
+                continue  # brief, section 4: points outside the grid are left out
+            # A single-point stroke (a tap) has orientation values 0.
+            values = [0.0] * 4 if angle is None else [orientation_value(angle, r) for r in REFERENCE_ANGLES]
+            values.append(1.0 if i == 0 or i == last else 0.0)  # endpoint value
+            for k, value in enumerate(values):
+                grids[k, row, col] = max(grids[k, row, col], value)
+
+    # Blur, then keep the largest value of each 2 x 2 block.
+    # mode="constant": outside the grid counts as empty (no ink), not as a mirror
+    # of the grid. The brief does not name the edge mode; see the pull request.
+    half = GRID_SIZE // 2
+    images = []
+    for grid in grids:
+        blurred = gaussian_filter(grid, sigma=sigma, mode="constant", cval=0.0)
+        images.append(blurred.reshape(half, 2, half, 2).max(axis=(1, 3)))
+
+    # Read each 12 x 12 image row by row, in the order 0, 45, 90, 135, endpoint.
+    return np.concatenate([image.ravel() for image in images])
