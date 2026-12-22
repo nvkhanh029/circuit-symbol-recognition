@@ -94,7 +94,7 @@ Two methods are built and compared.
 - **SVM features:** the IDM feature images of Ouyang and Davis, "A Visual Approach to Sketched Symbol Recognition", IJCAI 2009. The strokes are resampled and normalized; every point gets four orientation values (0°, 45°, 90° and 135°) and one endpoint value; these values are drawn onto five grids, smoothed and reduced to five 12 × 12 images, giving 720 values per drawing. The SVM settings (C and gamma) and the blur size are chosen only from the training people P1–P5, with leave-one-person-out.
 - **No pre-trained model is used.** Both methods use only the team's own data.
 
-Details of the baseline: `docs/baseline-model.md`.
+Details of the baseline: `docs/baseline-model.md`. Details of the trained classifier: `docs/trained-classifier.md`.
 
 ## 8. Evaluation
 
@@ -131,6 +131,7 @@ Details: `docs/dataset-definition.md`, sections 6 (test rule) and 8 (data cleani
 - `docs/collection-page-requirements.md`: what the collection web page must do.
 - `docs/input-mode.md`: how the app groups strokes into one symbol.
 - `docs/baseline-model.md`: the $P baseline: how it works, fixed rules, tasks, experiments and checks.
+- `docs/trained-classifier.md`: the SVM on IDM feature images: how the features work, fixed settings with their reasons, tasks, experiments and checks.
 
 ## 12. Open Points
 
