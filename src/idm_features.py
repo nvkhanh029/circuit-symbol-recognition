@@ -30,6 +30,7 @@ from scipy.ndimage import gaussian_filter
 
 RESAMPLE_STEP = 1.0  # canvas pixels between resampled points
 MIN_STD = 1.0  # pixels; replaces a standard deviation of 0
+ZERO_STD = 1e-6  # pixels; at or below this a standard deviation is 0 plus rounding error
 GRID_SIZE = 24  # cells per side before the 2 x 2 reduction
 GRID_RANGE = 2.5  # standard deviations on each side of the centre
 REFERENCE_ANGLES = (0.0, 45.0, 90.0, 135.0)  # degrees
@@ -107,8 +108,12 @@ def idm_features(drawing: dict, sigma: float) -> np.ndarray:
     all_points = np.array([p for stroke in strokes for p in stroke])
     mean_x, mean_y = all_points.mean(axis=0)
     std_x, std_y = all_points.std(axis=0)
-    std_x = std_x if std_x > 0 else MIN_STD
-    std_y = std_y if std_y > 0 else MIN_STD
+    # On a flat axis the mean has a rounding error too, which could move the ink
+    # to the next cell, so the coordinate of the first point is used as the centre.
+    if std_x <= ZERO_STD:
+        mean_x, std_x = all_points[0, 0], MIN_STD
+    if std_y <= ZERO_STD:
+        mean_y, std_y = all_points[0, 1], MIN_STD
 
     # Five 24 x 24 grids: 0, 45, 90, 135 degrees, endpoint.
     # Rows follow y (row 0 at the top of the canvas), columns follow x.
