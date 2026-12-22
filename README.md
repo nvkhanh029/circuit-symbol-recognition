@@ -23,7 +23,7 @@ Rules:
 ## Requirements
 
 - Python 3.11 or newer.
-- Packages: listed in `requirements.txt` (none yet).
+- Packages: listed in `requirements.txt`. Install them with `python -m pip install -r requirements.txt`.
 - The code is written as Python scripts in `src/`. Notebooks (`.ipynb`) are not used.
 
 ## Files
@@ -37,7 +37,3 @@ Rules:
 ## Credits
 
 $P: Vatavu, R.-D., Anthony, L. and Wobbrock, J.O. (2012). Gestures as point clouds: A $P recognizer for user interface prototypes. ICMI 2012. Official code: https://depts.washington.edu/acelab/proj/dollar/pdollar.html. `src/dollar_p.py` keeps the licence notice of the original code.
-
-## Status
-
-Scaffold. `src/load_data.py` is written; the other files are placeholders.

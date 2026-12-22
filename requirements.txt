@@ -1,2 +1,4 @@
-# No packages yet.
 # Add one line per package, with its exact version, when the code needs it.
+numpy==2.4.3
+scipy==1.17.1
+scikit-learn==1.9.1
