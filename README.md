@@ -32,7 +32,11 @@ Rules:
 |---|---|
 | `src/load_data.py` | Read the JSON files from the collection page and apply the data cleaning. Run `python src/load_data.py` from the repository folder to see a summary. |
 | `src/dollar_p.py` | The $P recognizer (the baseline): a Python port of the official $P JavaScript code (New BSD licence). |
-| `src/evaluate.py` | Measure the accuracy of a recognizer. The evaluation method is not decided yet. |
+| `src/evaluate.py` | Measure the accuracy of a recognizer: accuracy per test person, confusion matrix and list of wrong drawings. |
+| `src/compare_dollar_p.py` | Check the Python port of $P against the official JavaScript code (needs Node.js). |
+| `src/baseline_experiments.py` | Run the baseline experiments (taps, speed, number of points) on the training people P1–P5. |
+| `src/idm_features.py` | Compute the 720 IDM feature values of one drawing, used by the SVM. |
+| `src/check_idm.py` | Check the IDM features on three hand-made drawings and report the standard deviations of the training drawings. |
 
 ## Credits
 
