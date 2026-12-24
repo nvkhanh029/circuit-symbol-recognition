@@ -6,7 +6,7 @@
 | **Course** | Group Project, University of Science and Technology of Hanoi (USTH) |
 | **Team** | Six members |
 | **Status** | Direction accepted by the supervisor |
-| **Deadline** | 31 December 2026 |
+| **Deadline** | Report: 13 January 2027; defense: 20 January 2027 |
 
 ## 1. Purpose
 
@@ -23,7 +23,7 @@ The input is the strokes drawn on the screen (the points of each stroke, in orde
 | Deliverable | Description |
 |---|---|
 | Recognition model | The main focus of the project: the recognition methods and their evaluation. |
-| Demo app | A simple note app whose main purpose is to show the recognition feature. A demo on a second platform is an optional extra, not a requirement. |
+| Demo app | A native Android note app (Kotlin) whose main purpose is to show the recognition feature. No second platform is planned. |
 | Report | 15–25 pages, in English. It covers the recognition model. Its structure follows the report template of the Deep Learning course. |
 | Defense slides | In English. The project is defended in the same way as a graduation project. |
 
@@ -103,7 +103,8 @@ Details of the baseline: `docs/baseline-model.md`. Details of the trained classi
 - Training data: the other five team members, P1–P5 (1,650 drawings before cleaning, 150 per symbol).
 - Test data: 330 drawings per test person (30 per symbol), before cleaning.
 - Data cleaning removes 15 of the 2,310 drawings (0.6%), only those that are not a real try at the label. The rules are the same for training and test people.
-- Results are reported per test person and for all test people together.
+- The final test on P6 and P7 is run once per method, after its settings are fixed. Results are reported per test person and for all test people together.
+- Leave-one-person-out results on P1–P5 are also reported for both methods, as validation results, because they are used to choose the settings.
 
 Details: `docs/dataset-definition.md`, sections 6 (test rule) and 8 (data cleaning).
 
@@ -113,9 +114,9 @@ Details: `docs/dataset-definition.md`, sections 6 (test rule) and 8 (data cleani
 |---|---|---|
 | Collection page | HTML, CSS and JavaScript on GitHub Pages; progress tracking through Google Apps Script | `nvkhanh029/circuit-symbol-collector` (public) |
 | Recognition code | Python 3.11 or newer | `nvkhanh029/circuit-symbol-recognition` (public) |
-| Demo app | To be decided | To be decided |
+| Demo app | Native Android: Kotlin and Jetpack Compose, Android 8.0 or newer | `ngochai0512/NoteCraft` (public) |
 
-- Both repositories are public. Data files, the list of person codes and real names are never committed.
+- All three repositories are public. Data files, the list of person codes and real names are never committed.
 - Commit messages follow the format `type(scope): summary`, where the type is `feat` (new or changed feature), `docs` (documentation only) or `chore` (other upkeep), and the scope names the part changed.
 
 ## 10. Main Risks
@@ -123,7 +124,7 @@ Details: `docs/dataset-definition.md`, sections 6 (test rule) and 8 (data cleani
 - **Look-alike symbols.** Cell, battery and capacitor are all parallel lines; ammeter, voltmeter and lamp are all circles; resistor and variable resistor differ only by an arrow. These pairs are the most likely to be confused.
 - **Small details.** The letters in the circles and the dots of the switches are small. Dots drawn with a finger can become tiny marks, so `switch_closed` can look almost like a straight line.
 - **New writers.** Accuracy on people who are not in the training data is expected to be lower than on known people, so it must be measured, not assumed.
-- **Schedule.** Data collection must finish early enough to leave time for training, evaluation, the demo app and the report before 31 December 2026.
+- **Schedule.** Training, evaluation, the recognition feature in the demo app and the report must be finished before the report deadline of 13 January 2027.
 
 ## 11. Related Documents
 
@@ -138,7 +139,5 @@ Details: `docs/dataset-definition.md`, sections 6 (test rule) and 8 (data cleani
 The following points are not decided yet and must not be assumed.
 
 - Whether landmark features (endpoints, junctions, corners, counts and ratios) are added to the IDM features.
-- How accuracy is measured (for example, one held-out person or leave-one-person-out).
-- The platform and programming language of the demo app, and whether a second platform is attempted.
 - How complete the demo app must be.
 - Whether stylus or finger is the main drawing method.

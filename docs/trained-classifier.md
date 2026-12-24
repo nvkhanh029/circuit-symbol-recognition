@@ -32,6 +32,7 @@ These rules are decided. Do not change them.
 - **Evaluation:** `src/evaluate.py` (task B2 of `docs/baseline-model.md`), unchanged.
 - **Settings:** C, gamma and the blur size are chosen only from P1–P5, with leave-one-person-out: each of the 5 people is tested in turn, with the other 4 as training data.
 - **Final test:** run once on P6 and P7, after the team lead has fixed the settings, and not repeated with other settings.
+- **Reported results:** the final test on P6 and P7, and the leave-one-person-out results on P1–P5. The results on P1–P5 are called validation results, because they are used to choose the settings.
 - **Commits:** messages follow `type(scope): summary`, as in `docs/project-direction.md`, section 9.
 
 ## 4. Feature Settings
@@ -107,7 +108,6 @@ Decided by the team lead:
 - The final C, gamma and blur sigma, from the results of S3.
 - Whether a lower limit of 5 pixels is used for the standard deviation. "No limit" and "5 pixels" are compared on P1–P5 only, after S2 and before S3. Until this is decided, no limit is used.
 - Whether landmark features (endpoints, junctions, corners, counts and ratios) are added to the IDM features.
-- Whether leave-one-person-out is also reported in the final results, in addition to the test on P6 and P7.
 
 ## 8. Risks
 
