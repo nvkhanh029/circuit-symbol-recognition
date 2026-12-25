@@ -37,6 +37,7 @@ Rules:
 | `src/baseline_experiments.py` | Run the baseline experiments (taps, speed, number of points) on the training people P1–P5. |
 | `src/idm_features.py` | Compute the 720 IDM feature values of one drawing, used by the SVM. |
 | `src/check_idm.py` | Check the IDM features on three hand-made drawings and report the standard deviations of the training drawings. |
+| `src/svm_idm.py` | The SVM recognizer on the IDM features, with its check on P5 (real and shuffled labels). |
 
 ## Credits
 
