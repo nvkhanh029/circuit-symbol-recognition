@@ -96,10 +96,12 @@ def grid_cell(v: float) -> int | None:
     return cell if 0 <= cell < GRID_SIZE else None
 
 
-def idm_features(drawing: dict, sigma: float) -> np.ndarray:
+def idm_features(drawing: dict, sigma: float, std_limit: float = 0.0) -> np.ndarray:
     """Return the 720 IDM feature values of one cleaned drawing.
 
     ``sigma`` is the width of the Gaussian blur, in cells of the 24 x 24 grid.
+    ``std_limit`` is the lower limit for the standard deviation of x and of y, in
+    canvas pixels: a smaller value is replaced by the limit. 0 means no limit.
     """
     strokes = resampled_strokes(drawing)
 
@@ -114,6 +116,7 @@ def idm_features(drawing: dict, sigma: float) -> np.ndarray:
         mean_x, std_x = all_points[0, 0], MIN_STD
     if std_y <= ZERO_STD:
         mean_y, std_y = all_points[0, 1], MIN_STD
+    std_x, std_y = max(std_x, std_limit), max(std_y, std_limit)
 
     # Five 24 x 24 grids: 0, 45, 90, 135 degrees, endpoint.
     # Rows follow y (row 0 at the top of the canvas), columns follow x.
