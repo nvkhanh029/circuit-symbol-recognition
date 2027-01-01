@@ -3,6 +3,7 @@
 Each person of P1-P5 is the test person in turn. The SVM is trained on every
 possible group of 1, 2, 3 and 4 of the other four people (4 + 6 + 4 + 1 = 15
 groups) and tested on all drawings of the test person: 5 x 15 = 75 runs.
+A cell of the table is the mean accuracy over all groups of the same size.
 P6 and P7 are never used here.
 
 Settings (the same in every run): C = 1, gamma = g, sigma = 1, no limit for the
@@ -55,6 +56,7 @@ def main() -> None:
 
     print("| Run | Test person | Training people | Training drawings | Correct / total | % |")
     print("|---" * 6 + "|")
+    accuracies = {(size, person): [] for size in GROUP_SIZES for person in PEOPLE}
     runs = 0
     for person in PEOPLE:
         test = [d for d in drawings if d["person"] == person]
@@ -64,10 +66,17 @@ def main() -> None:
                 train = [d for d in drawings if d["person"] in group]
                 result = evaluate.evaluate(StoredFeaturesRecognizer(features), train, test, RUN_CSV, verbose=False)
                 accuracy = 100 * result["total_correct"] / result["total"]
+                accuracies[size, person].append(accuracy)
                 runs += 1
                 print(f"| {runs} | {person} | {' '.join(group)} | {len(train)} | "
                       f"{result['total_correct']} / {result['total']} | {accuracy:.2f} |", flush=True)
 
+    print("\n| Training people | " + " | ".join(PEOPLE) + " | Mean | Min |")
+    print("|---" * 8 + "|")
+    for size in GROUP_SIZES:
+        cells = [sum(accuracies[size, p]) / len(accuracies[size, p]) for p in PEOPLE]
+        numbers = [*cells, sum(cells) / len(cells), min(cells)]
+        print(f"| {size} | " + " | ".join(f"{n:.2f}" for n in numbers) + " |")
     print(f"\nFinished runs: {runs}")
 
 
