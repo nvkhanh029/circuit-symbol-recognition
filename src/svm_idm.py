@@ -34,17 +34,19 @@ SHUFFLE_SEED = 0  # fixed, so that every run shuffles the labels in the same way
 class SvmIdmRecognizer:
     """An SVM with the RBF kernel on the 720 IDM feature values."""
 
-    def __init__(self, C: float = 1.0, gamma: float | str = "scale", sigma: float = 1.0):
+    def __init__(self, C: float = 1.0, gamma: float | str = "scale", sigma: float = 1.0,
+                 std_limit: float = 0.0):
         self.sigma = sigma  # width of the blur, in cells of the 24 x 24 grid
+        self.std_limit = std_limit  # lower limit for the standard deviation, in pixels; 0 = no limit
         self.svm = SVC(kernel="rbf", C=C, gamma=gamma)
 
     def fit(self, drawings: list[dict]) -> None:
-        features = np.array([idm_features(d, self.sigma) for d in drawings])  # one row per drawing
+        features = np.array([idm_features(d, self.sigma, self.std_limit) for d in drawings])  # one row per drawing
         labels = [d["label"] for d in drawings]
         self.svm.fit(features, labels)
 
     def predict(self, drawing: dict) -> tuple[str, float]:
-        features = idm_features(drawing, self.sigma).reshape(1, -1)  # one row
+        features = idm_features(drawing, self.sigma, self.std_limit).reshape(1, -1)  # one row
         label = str(self.svm.predict(features)[0])
         score = float(self.svm.decision_function(features).max())  # not a probability
         return label, score
